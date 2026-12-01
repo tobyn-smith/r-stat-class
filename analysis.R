@@ -1,7 +1,7 @@
 ## INTL 7007 final project
 ## does who issues an AI policy affect whether it gets enacted?
-## H1: AI policies issued by federal agencies are more likely to be enacted than AI bills proposed in Congress.
-## H0: The issuing authority makes no difference to whether an AI policy is enacted.
+## H1: AI policies issued by federal executive authorities are more likely to be recorded as enacted than AI policies issued by Congress.
+## H0: There is no difference in the likelihood of a policy being recorded as enacted based on whether it is issued by federal executive authorities or Congress.
 ## data: AGORA v1.32.0 (ETO), https://doi.org/10.5281/zenodo.21964209
 
 ## packages
@@ -174,6 +174,8 @@ round(100 * (diff_means + 1.96 * se_diff), 1)
 ## each NDAA section is its own row, so one law can add lots of enacted rows
 policies$ndaa <- ifelse(grepl("NDAA", policies$Collections), 1, 0)
 table(policies$issuer, policies$ndaa)
+sum(policies$ndaa == 1 & policies$issuer == "Congress")
+sum(policies$ndaa == 1 & policies$issuer == "Congress" & policies$enacted == 1)
 
 congress_no_ndaa <- policies$enacted[policies$issuer == "Congress" &
                                      policies$ndaa == 0]
@@ -435,3 +437,56 @@ fig_share_poster
 
 ggsave("site/assets/fig_share.png", fig_share_poster, width = 8, height = 3.6,
        dpi = 300, bg = cream)
+
+## figures for the paper (same as the figures in the final qmd)
+## figure 1 in the paper: share enacted by issuer with 95% CIs
+fig_share_paper <- ggplot(share_ci, aes(x = issuer, y = est)) +
+  geom_col(fill = c(crimson, slate, "grey55"), width = 0.6) +
+  geom_errorbar(aes(ymin = lo, ymax = hi), width = 0.15, linewidth = 0.8,
+                colour = "grey15") +
+  geom_text(aes(y = hi, label = text), vjust = -0.3, size = 3.5,
+            lineheight = 0.9) +
+  scale_y_continuous(limits = c(0, 120), breaks = seq(0, 100, 25),
+                     expand = c(0, 0)) +
+  labs(x = NULL, y = "Share enacted (%)") +
+  theme_minimal(base_size = 12) +
+  theme(panel.grid.minor = element_blank(),
+        panel.grid.major.x = element_blank())
+fig_share_paper
+
+ggsave("figures/fig_share_paper.png", fig_share_paper, width = 6.2,
+       height = 3.2, dpi = 300, bg = "white")
+
+## figure 2 in the paper: the gap with 95% CIs, main estimate and the four checks
+gap_ci_paper <- data.frame(
+  label = c("Main estimate", "Defunct counted as not enacted",
+            "Without Executive Office of the President",
+            "Validated rows only", "Without NDAA sections"),
+  type = c("Main", "Check", "Check", "Validated", "Check"),
+  est = 100 * c(diff_means, diff_defunct, diff_no_eop, diff_val, diff_no_ndaa),
+  se = 100 * c(se_diff, se_defunct, se_no_eop, se_val, se_no_ndaa)
+)
+gap_ci_paper$lo <- gap_ci_paper$est - 1.96 * gap_ci_paper$se
+gap_ci_paper$hi <- gap_ci_paper$est + 1.96 * gap_ci_paper$se
+gap_ci_paper$label <- factor(gap_ci_paper$label, levels = rev(gap_ci_paper$label))
+gap_ci_paper$text <- sprintf("%+.1f", gap_ci_paper$est)
+gap_ci_paper
+
+fig_gap_paper <- ggplot(gap_ci_paper, aes(x = est, y = label, colour = type)) +
+  geom_vline(xintercept = 0, linetype = "dashed", colour = "grey35") +
+  geom_errorbarh(aes(xmin = lo, xmax = hi), height = 0, linewidth = 1.2) +
+  geom_point(size = 3) +
+  geom_text(aes(x = hi, label = text), hjust = 0, nudge_x = 3, size = 3.5,
+            show.legend = FALSE) +
+  scale_colour_manual(values = c(Main = crimson, Check = slate,
+                                 Validated = "grey55")) +
+  scale_x_continuous(limits = c(-20, 90), breaks = seq(-20, 80, 20)) +
+  labs(x = "Gap in share enacted (percentage points)", y = NULL) +
+  theme_minimal(base_size = 12) +
+  theme(legend.position = "none",
+        panel.grid.minor = element_blank(),
+        plot.margin = margin(5, 12, 5, 5))
+fig_gap_paper
+
+ggsave("figures/fig_gap_paper.png", fig_gap_paper, width = 6.5, height = 3.0,
+       dpi = 300, bg = "white")
