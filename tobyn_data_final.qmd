@@ -290,7 +290,7 @@ ggplot(gap_ci, aes(x = est, y = label, colour = type)) +
         plot.margin = margin(5, 12, 5, 5))
 ```
 
-The main difference, which if anything supports my hypothesis, is that when I count Defunct rows as not enacted (57.5 percentage points) and when I remove the Executive Office of the President (37.6 points). Removing the congressional NDAA sections widens the gap to 68.3 points. All 148 of those rows are recorded as enacted, so they raise Congress's rate and make the original gap smaller.
+The main difference, which if anything supports my hypothesis, when I count Defunct rows as not enacted (57.5 percentage points) and when I remove the Executive Office of the President (37.6 points). Removing the congressional NDAA sections widens the gap to 68.3 points. All 148 of those rows are recorded as enacted, so they raise Congress's rate and make the original gap smaller.
 
 I should note that the validated-only comparison is the exception. It covers 26 federal executive rows and 160 congressional rows, and the difference is -3.2 percentage points. Nearly all of these rows are recorded as enacted, so there's almost no variation to work with. That may reflect how AGORA selects records for validation rather than a real reversal. So, while I wouldn't ignore it just because it cuts against H1, the validated records are a selected subset, not representative of the AGORA set in whole.
 
