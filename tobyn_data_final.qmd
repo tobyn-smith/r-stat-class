@@ -127,6 +127,8 @@ For ease of analysis, I excluded the 420 defunct rows, leaving 706 active rows i
 
 For this project, I am comparing the proportion of documents recorded as enacted by federal executive authorities and Congress. And, since the outcome is coded as 0 or 1, each group’s mean is its enactment rate and the difference in means gives the gap in percentage points. This follows the literature we read for class in Data Analysis for Social Science [@llaudet2022]. Therefore, the calculation is:
 
+$$\text{Enacted}_i = \alpha + \beta\,\text{Agency}_i + \varepsilon_i$$
+
 On the technical side of things, I used the within-group variances to calculate the standard error with the traditional 95 percent confidence intervals and the two-sided test of whether the difference is zero. This calculation treats each document row as an independent observation.
 
 Because of this, there are some important limitations to this comparison. Congress and federal authorities are not randomly assigned documents, and they do not necessarily produce the same types of policy. The key assumption is that Congress and federal executive documents are comparable apart from who issued them. A causal claim would depend on this assumption, which is difficult to defend given their different levels of power, legal forms and policy purposes. For this reason, I treat these results as an association rather than claiming that the issuing authority alone causes the difference. As mentioned in 3. Data, I also ran the test on the defunct rows as not enacted to see whether the main results depend on coding or sample choices. I didn’t stop there as I also looked at removing the Executive Office of the President, validated rows, removing congressional NDAA sections and controlling for whether a document primarily applies to a government.
@@ -288,7 +290,7 @@ ggplot(gap_ci, aes(x = est, y = label, colour = type)) +
         plot.margin = margin(5, 12, 5, 5))
 ```
 
-The main difference, which if anything supports my hypothesis, is that when I count Defunct rows as not enacted (57.5 percentage points) and when I remove the Executive Office of the President (37.6 points). Removing the congressional NDAA sections widens the gap to 68.3 points. All 148 of those rows are recorded as enacted, so they raise Congress's rate and make the original gap smaller.
+The main difference, which if anything supports my hypothesis, when I count Defunct rows as not enacted (57.5 percentage points) and when I remove the Executive Office of the President (37.6 points). Removing the congressional NDAA sections widens the gap to 68.3 points. All 148 of those rows are recorded as enacted, so they raise Congress's rate and make the original gap smaller.
 
 I should note that the validated-only comparison is the exception. It covers 26 federal executive rows and 160 congressional rows, and the difference is -3.2 percentage points. Nearly all of these rows are recorded as enacted, so there's almost no variation to work with. That may reflect how AGORA selects records for validation rather than a real reversal. So, while I wouldn't ignore it just because it cuts against H1, the validated records are a selected subset, not representative of the AGORA set in whole.
 
