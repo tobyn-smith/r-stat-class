@@ -1,0 +1,316 @@
+---
+title: "Built to Be Undone? Federal Agencies Enact AI Policy More Often Than Congress"
+author: "Tobyn Smith"
+date: "2026-12-07"
+date-format: "D MMMM YYYY"
+bibliography: references.bib
+link-citations: true
+lang: en-GB
+format:
+  pdf:
+    documentclass: article
+    fontsize: 12pt
+    linestretch: 2
+    geometry: margin=1in
+    pdf-engine: pdflatex
+    number-sections: true
+    fig-pos: "H"
+    colorlinks: true
+    include-in-header:
+      text: |
+        \usepackage{float}
+        \floatplacement{figure}{H}
+        \usepackage{etoolbox}
+        \usepackage{ragged2e}
+        \RaggedRight
+        \setlength{\RaggedRightParindent}{0pt}
+        \hyphenpenalty=10000
+        \exhyphenpenalty=10000
+        \emergencystretch=3em
+        \clubpenalty=10000
+        \widowpenalty=10000
+        \AtBeginEnvironment{figure}{\singlespacing}
+        \AtBeginEnvironment{Shaded}{\singlespacing\footnotesize}
+        \AtBeginEnvironment{verbatim}{\singlespacing\footnotesize}
+        \AtBeginEnvironment{CSLReferences}{\singlespacing}
+knitr:
+  opts_chunk:
+    collapse: true
+    comment: "#>"
+    echo: false
+    warning: false
+    message: false
+execute:
+  echo: false
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: load-data
+#| include: false
+library(ggplot2)
+
+## loading the data (QMD sits in the r-stat-class-main folder)
+## full path: "C:/Users/smith/OneDrive/Desktop/r-stat-class-main/data/agora/documents.csv"
+documents <- read.csv("data/agora/documents.csv")
+authorities <- read.csv("data/agora/authorities.csv")
+n_docs <- nrow(documents)
+n_vars <- ncol(documents)
+```
+
+```{r}
+#| label: issuer
+#| include: false
+## parent group for each authority (from authorities.csv)
+documents$parent <- authorities$Parent.authority[match(documents$Authority,
+                                                       authorities$Name)]
+
+## issuer: Congress, federal agency or state
+documents$issuer <- NA
+documents$issuer <- ifelse(documents$Authority == "United States Congress",
+                           "Congress", documents$issuer)
+documents$issuer <- ifelse(documents$parent == "Federal government" &
+                           documents$Authority != "United States Congress",
+                           "Federal agency", documents$issuer)
+documents$issuer <- ifelse(documents$parent == "State governments",
+                           "State", documents$issuer)
+
+## keeping Congress, federal agencies and states only
+issuers <- documents[!is.na(documents$issuer), ]
+table(issuers$issuer, issuers$Most.recent.activity)
+
+## dropping Defunct (DV is proposed or enacted)
+policies <- issuers[issuers$Most.recent.activity != "Defunct", ]
+policies$enacted <- ifelse(policies$Most.recent.activity == "Enacted", 1, 0)
+nrow(policies)
+```
+
+```{=latex}
+\begin{center}
+\begin{minipage}{0.3\textwidth}\centering
+\href{https://github.com/tobyn-smith/r-stat-class}{\includegraphics[width=0.9in]{qr_repo.png}}\\
+\footnotesize R class repository
+\end{minipage}
+\begin{minipage}{0.3\textwidth}\centering
+\href{https://github.com/tobyn-smith/r-stat-class/blob/main/site/poster_36x24.pdf}{\includegraphics[width=0.9in]{qr_poster.png}}\\
+\footnotesize Poster
+\end{minipage}
+\end{center}
+```
+
+# Research Question and Hypothesis
+
+US AI policy has developed through two different federal routes: Congress and federal executive authorities.  Congress has, in an overly simplified way of stating this, built support to get a bill passed through both chambers, whereas executive authorities (such as agencies) can act on powers already delegated to them. The fundamental question that this paper, and its corresponding poster, looks to answer is: does the issuing authority make a difference to whether an AI policy is recorded as enacted? I am interested in this due to it being particularly relevant to my capstone project on agentic AI in foreign policy. Furthermore, executive action can be taken quickly, but a later administration can change or withdraw it. Legislation is harder to pass, although it provides a more durable basis for policy.
+
+H1: AI policies issued by federal executive authorities are more likely to be recorded as enacted than AI policies issued by Congress.
+
+H0: There is no difference in the likelihood of a policy being recorded as enacted based on whether it is issued by federal executive authorities or Congress.
+
+# Literature review and expectation
+
+Existing literature, including Sarah Binder’s work on legislative gridlock, explains why  congressional proposals can sometimes struggle to become law as political divisions can prevent various pieces of legislation from moving forward - or ever making it out of a debate [@binder1999]. While this is not exclusive to AI, and I could cover this in much more depth, it provides an important starting point for understanding why this may occur for congressional AI proposals.
+
+On the other hand, executive authorities operate very differently. They can issue rules, guidance and executive action under powers already delegated to them, not requiring Congress. In essence, giving them a more direct path to decision making and putting policy into effect. For example, Donald Trump revoked Biden’s 2023 AI order in January 2025. The Supreme Court’s decision in Loper Bright Enterprises v. Raimondo (2024) also ended Chevron deference, making agency rules easier to challenge in court.
+
+This brief overview helps explain why these routes are different, but it does not show whether those differences actually reflected on AI policy records. Researching which data set to use, I found relatively little quantitative work comparing these two routes in the US AI policy space, although I expected the institutional differences to be reflected in the results. The dataset I found, the AI Governance and Regulatory Archive (AGORA), gives me a way to test whether these institutional differences are reflected in recorded AI policy outcomes.
+
+# Data
+
+The analysis uses AGORA version 1.32.0, produced by Georgetown University’s Center for Security and Emerging Technology [@agora2026]. I used documents.csv for policy records and authorities.csv to identify each issuer’s parent group. The full dataset contains 1,251 document rows and 100 variables; all included authorities matched an entry in the authority file. The unit of analysis is one AGORA document row.
+
+This is important because it means that a single law can appear more than once when separating AI-related sections recorded individually - an issue I also came across in my Data In Review assignment. The 364 congressional rows represent 177 separate bills, meaning that some legislation contributes more than one observation.
+
+For ease of analysis, I excluded the 420 defunct rows, leaving 706 active rows in the full sample (with outcomes coded as 1 for enacted and 0 for proposed). I also ran the analysis with the Defunct rows included, counting them as not enacted. The difference remained positive, although it increased to 57.5 percentage points. The active sample contains 364 congressional rows, 53 federal executive rows and 289 state rows. The main federal comparison therefore uses 417 rows, with state records included for context.
+
+# Methods
+
+In this project, I am comparing the proportion of documents recorded as enacted by federal executive authorities and Congress. Since the outcome is coded as 0 or 1, each group’s mean is its enactment rate and the difference in means gives the gap in percentage points. This follows the literature we read for class in Data Analysis for Social Science [@llaudet2022]. Therefore, the estimate is:
+
+On the technical side of things, I used the within-group variances to calculate the standard error with the traditional 95 percent confidence intervals and the two sided test of whether the difference is zero. This calculation treats each document row as an independent observation.
+
+Because of this, there are some important limitations to this comparison. Congress and federal authorities are not randomly assigned documents, and they do not necessarily produce the same types of policy. The key assumption is that Congress and federal executive documents are comparable apart from who issued them. A causal claim would depend on this assumption, which is difficult to defend given their different levels of power, legal forms and policy purposes. For this reason, I treat these results as an association rather than claiming that the issuing authority alone causes the difference. As mentioned in 3. Data, I also ran the test on the defunct rows as not enacted to see whether the main results depend on coding or sample choices. I didn’t stop there as I also looked at removing the Executive Office of the President, validated rows, removing congressional NDAA  sections and controlling for whether a document primarily applies to a government.
+
+```{r}
+#| label: main-test
+#| include: false
+## share enacted by issuer
+congress <- policies$enacted[policies$issuer == "Congress"]
+agency <- policies$enacted[policies$issuer == "Federal agency"]
+state <- policies$enacted[policies$issuer == "State"]
+
+pct_enacted <- 100 * c("Congress" = mean(congress),
+                       "Federal agency" = mean(agency),
+                       "State" = mean(state))
+pct_enacted
+
+## federal agency vs Congress
+treatment <- policies[policies$issuer == "Federal agency", ]
+control <- policies[policies$issuer == "Congress", ]
+n_t <- nrow(treatment)
+n_c <- nrow(control)
+
+## difference in means, standard error, 95% CI
+diff_means <- mean(treatment$enacted) - mean(control$enacted)
+se_diff <- sqrt(var(treatment$enacted) / n_t + var(control$enacted) / n_c)
+100 * c(diff_means, diff_means - 1.96 * se_diff, diff_means + 1.96 * se_diff)
+
+## z-statistic and two-sided p-value
+z_obs <- diff_means / se_diff
+c(z_obs, 2 * pnorm(-abs(z_obs)))
+
+## same comparison with lm()
+two_groups <- policies[policies$issuer != "State", ]
+two_groups$agency <- ifelse(two_groups$issuer == "Federal agency", 1, 0)
+fit <- lm(enacted ~ agency, data = two_groups)
+summary(fit)$coef
+```
+
+# Results and interpretation
+
+Of the 53 documents issued by federal authorities, 48 are recorded as enacted, giving an enactment rate of 90.6 per cent. On the other hand, for Congress, 196 of the 364 rows are recorded as enacted, giving Congress a rate of 53.8 percent. Therefore, the difference between the two is 36.7 percentage points, with the 95 per cent confidence interval running from 27.3 to 46.2 points. The test statistic is 7.61, with a two-sided p-value of less than 0.001. I think the size of the gap is significant, and shows a substantial difference, but this alone does not tell us why the rates are so far apart.
+
+Figure 1 puts the groups up against each other (with state as a useful contextual tool) while Figure 2 shows whether the difference changes when the sample or coding decisions are adjusted.
+
+```{r}
+#| label: fig-share
+#| fig-cap: "Share of AI policy documents recorded as enacted by issuer, with 95% confidence intervals. Defunct rows excluded. Bars represent document rows, not unique laws. Source: AGORA v1.32.0."
+#| fig-width: 6.2
+#| fig-height: 3.2
+#| fig-pos: "H"
+#| out-width: "85%"
+## colours from the poster
+crimson <- "#BA0C2F"
+slate <- "#3B5571"
+
+share_ci <- data.frame(
+  issuer = c("Federal executive", "Congress", "State"),
+  n = c(length(agency), length(congress), length(state)),
+  est = 100 * c(mean(agency), mean(congress), mean(state)),
+  se = 100 * c(sqrt(var(agency) / length(agency)),
+               sqrt(var(congress) / length(congress)),
+               sqrt(var(state) / length(state)))
+)
+share_ci$lo <- share_ci$est - 1.96 * share_ci$se
+share_ci$hi <- share_ci$est + 1.96 * share_ci$se
+share_ci$issuer <- factor(share_ci$issuer, levels = share_ci$issuer)
+share_ci$text <- sprintf("%.1f%%\n(n = %d)", share_ci$est, share_ci$n)
+
+ggplot(share_ci, aes(x = issuer, y = est)) +
+  geom_col(fill = c(crimson, slate, "grey55"), width = 0.6) +
+  geom_errorbar(aes(ymin = lo, ymax = hi), width = 0.15, linewidth = 0.8,
+                colour = "grey15") +
+  geom_text(aes(y = hi, label = text), vjust = -0.3, size = 3.5,
+            lineheight = 0.9) +
+  scale_y_continuous(limits = c(0, 120), breaks = seq(0, 100, 25),
+                     expand = c(0, 0)) +
+  labs(x = NULL, y = "Share enacted (%)") +
+  theme_minimal(base_size = 12) +
+  theme(panel.grid.minor = element_blank(),
+        panel.grid.major.x = element_blank())
+```
+
+```{r}
+#| label: checks
+#| include: false
+## check 1: Defunct counted as not enacted
+issuers$enacted <- ifelse(issuers$Most.recent.activity == "Enacted", 1, 0)
+agency_all <- issuers$enacted[issuers$issuer == "Federal agency"]
+congress_all <- issuers$enacted[issuers$issuer == "Congress"]
+diff_defunct <- mean(agency_all) - mean(congress_all)
+se_defunct <- sqrt(var(agency_all) / length(agency_all) +
+                   var(congress_all) / length(congress_all))
+
+## check 2: without the Executive Office of the President
+agency_no_eop <- policies$enacted[policies$issuer == "Federal agency" &
+                                  policies$Authority != "Executive Office of the President"]
+diff_no_eop <- mean(agency_no_eop) - mean(control$enacted)
+se_no_eop <- sqrt(var(agency_no_eop) / length(agency_no_eop) +
+                  var(control$enacted) / n_c)
+
+## check 3: validated rows only
+validated <- policies[policies$Validated. == "true", ]
+agency_val <- validated$enacted[validated$issuer == "Federal agency"]
+congress_val <- validated$enacted[validated$issuer == "Congress"]
+diff_val <- mean(agency_val) - mean(congress_val)
+se_val <- sqrt(var(agency_val) / length(agency_val) +
+               var(congress_val) / length(congress_val))
+
+## check 4: without the NDAA rows
+policies$ndaa <- ifelse(grepl("NDAA", policies$Collections), 1, 0)
+congress_no_ndaa <- policies$enacted[policies$issuer == "Congress" &
+                                     policies$ndaa == 0]
+diff_no_ndaa <- mean(agency) - mean(congress_no_ndaa)
+se_no_ndaa <- sqrt(var(agency) / length(agency) +
+                   var(congress_no_ndaa) / length(congress_no_ndaa))
+
+## check 5: lm() also holding constant whether the policy mainly applies to government
+two_groups$applies_gov <- ifelse(two_groups$Primarily.applies.to.the.government == "true", 1, 0)
+fit_gov <- lm(enacted ~ agency + applies_gov, data = two_groups)
+summary(fit_gov)$coef
+```
+
+Separately, when I control for whether a document primarily applies to the government, the federal executive coefficient remains positive at 49.2 percentage points. This suggests that whether a policy applies to the government does not explain the difference on its own. It is a useful check, but it does not settle the issue.
+
+```{r}
+#| label: fig-gap
+#| fig-cap: "Difference in share enacted, federal executive minus Congress, with 95% confidence intervals. The validated-only result is the exception. Source: AGORA v1.32.0."
+#| fig-width: 6.5
+#| fig-height: 3.0
+#| fig-pos: "H"
+#| out-width: "90%"
+gap_ci <- data.frame(
+  label = c("Main estimate", "Defunct counted as not enacted",
+            "Without Executive Office of the President",
+            "Validated rows only", "Without NDAA sections"),
+  type = c("Main", "Check", "Check", "Validated", "Check"),
+  est = 100 * c(diff_means, diff_defunct, diff_no_eop, diff_val, diff_no_ndaa),
+  se = 100 * c(se_diff, se_defunct, se_no_eop, se_val, se_no_ndaa)
+)
+gap_ci$lo <- gap_ci$est - 1.96 * gap_ci$se
+gap_ci$hi <- gap_ci$est + 1.96 * gap_ci$se
+gap_ci$label <- factor(gap_ci$label, levels = rev(gap_ci$label))
+gap_ci$text <- sprintf("%+.1f", gap_ci$est)
+
+ggplot(gap_ci, aes(x = est, y = label, colour = type)) +
+  geom_vline(xintercept = 0, linetype = "dashed", colour = "grey35") +
+  geom_errorbarh(aes(xmin = lo, xmax = hi), height = 0, linewidth = 1.2) +
+  geom_point(size = 3) +
+  geom_text(aes(x = hi, label = text), hjust = 0, nudge_x = 3, size = 3.5,
+            show.legend = FALSE) +
+  scale_colour_manual(values = c(Main = crimson, Check = slate,
+                                 Validated = "grey55")) +
+  scale_x_continuous(limits = c(-20, 90), breaks = seq(-20, 80, 20)) +
+  labs(x = "Gap in share enacted (percentage points)", y = NULL) +
+  theme_minimal(base_size = 12) +
+  theme(legend.position = "none",
+        panel.grid.minor = element_blank(),
+        plot.margin = margin(5, 12, 5, 5))
+```
+
+The main difference holds when I count Defunct rows as not enacted (57.5 percentage points) and when I remove the Executive Office of the President (37.6 points). Removing the congressional NDAA sections widens the gap to 68.3 points. All 148 of those rows are recorded as enacted, so they raise Congress's rate and make the original gap smaller.
+
+The validated-only comparison is the exception. It covers 26 federal executive rows and 160 congressional rows, and the difference is -3.2 percentage points. Nearly all of these rows are recorded as enacted, so there's almost no variation to work with. That may reflect how AGORA selects records for validation rather than a real reversal. I wouldn't ignore it just because it cuts against H1, but the validated records are a selected subset, not representative of the full archive.
+
+# Policy Recommendations
+
+Through this dataset, it is clear that federal authorities have a higher recorded enactment rate than Congress. The results are not necessarily surprising given how these institutions operate. However, this does raise an important question about what happens AFTER the policy is put in place. Executive action can be useful in the field of AI, where the technology is changing quickly, but the caveat is that this leaves it vulnerable to future administrations as seen in this data set with four federal executive rows marked as Defunct.
+
+Because of this, Congress should establish core standards for high-stakes AI use through legislation, while allowing agencies to develop the technical rules. Congress should not write every technical requirement into law, but should establish robust standards for future administrations. While these findings do not show that legislation is always more effective or executive policy is short-lived, they do show why getting policy enacted and keeping it in place are two different questions I’d want to research more.
+
+# Limitations
+
+It is clear that this isn’t a perfect data set, and the findings are not entirely straightforward, particularly given how new and rapidly changing the policy area is. There are a few core limitations to point out. Issues such as legal form, policy area, scope and timing could also explain the gap, as well as the federal group being a lot smaller with 53 rows compared to 364 congressional rows.
+
+The unit of analysis is also slightly problematic; the 364 congressional rows represent 177 bills, so several observations - similar to my Data In Review assignment - can come from the same legislation. This data set could be improved by comparing policies at the bill level, rather than treating each recorded section as a new observation.
+
+# Conclusion
+
+In conclusion, executive AI policy documents are recorded as enacted more often than congressional documents, with a 36.7 percent gap, with the difference remaining positive in four of the five sensitivity checks, although the validated-only comparison is an important exception.
+
+This shows that getting AI policy enacted is only part of a bigger issue. The executive has an easier way to get policy in place, but this leaves it exposed to political change. Congress is slower, although legislation can provide a stronger and more lasting foundation. Both are needed - agencies should bring the technical expertise while Congress establishes standards that can survive changes in administrations.
+
+# References {.unnumbered}
+
+::: {#refs}
+:::
