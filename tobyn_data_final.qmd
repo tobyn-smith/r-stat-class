@@ -109,11 +109,11 @@ H0: There is no difference in the likelihood of a policy being recorded as enact
 
 # Literature review and expectation
 
-Existing literature, including Sarah Binder’s work on legislative gridlock, explains why  congressional proposals can sometimes struggle to become law as political divisions can prevent various pieces of legislation from moving forward - or ever making it out of a debate [@binder1999]. While this is not exclusive to AI, and I could cover this in much more depth, it provides an important starting point for understanding why this may occur for congressional AI proposals.
+Existing literature, including Sarah Binder’s work on legislative gridlock, explains why congressional proposals can sometimes struggle to become law as political divisions can prevent various pieces of legislation from moving forward - or ever making it out of a debate [@binder1999]. While this is not exclusive to AI, and I could cover this in much more depth, it provides an important starting point for understanding why this may occur for congressional AI proposals.
 
-On the other hand, executive authorities operate very differently. They can issue rules, guidance and executive action under powers already delegated to them, not requiring Congress. In essence, giving them a more direct path to decision making and putting policy into effect. For example, Donald Trump revoked Biden’s 2023 AI order in January 2025. The Supreme Court’s decision in Loper Bright Enterprises v. Raimondo (2024) also ended Chevron deference, making agency rules easier to challenge in court.
+On the other hand, executive authorities operate very differently. They can issue rules, guidance and executive action under powers already delegated to them, not requiring Congress. In essence, giving them a more direct path to decision making and putting policy into effect. For example, Donald Trump revoked Biden’s 2023 AI order in January 2025, which sparked my initial interest in this topic. The Supreme Court’s decision in Loper Bright Enterprises v. Raimondo (2024) also ended Chevron deference, making agency rules easier to challenge in court.
 
-This brief overview helps explain why these routes are different, but it does not show whether those differences actually reflected on AI policy records. Researching which data set to use, I found relatively little quantitative work comparing these two routes in the US AI policy space, although I expected the institutional differences to be reflected in the results. The dataset I found, the AI Governance and Regulatory Archive (AGORA), gives me a way to test whether these institutional differences are reflected in recorded AI policy outcomes.
+While this overview helps explain why these routes are different, it should be noted that it does not show whether those differences actually reflected on AI policy records - something that is only going to expand over time. Researching which data set to use, I found relatively little quantitative work comparing these two routes in the US AI policy space, although I expected the institutional differences to be reflected in the results. The dataset I found, the AI Governance and Regulatory Archive (AGORA, for short), gives me a way to test whether these institutional differences are reflected in recorded AI policy outcomes.
 
 # Data
 
@@ -125,11 +125,11 @@ For ease of analysis, I excluded the 420 defunct rows, leaving 706 active rows i
 
 # Methods
 
-In this project, I am comparing the proportion of documents recorded as enacted by federal executive authorities and Congress. Since the outcome is coded as 0 or 1, each group’s mean is its enactment rate and the difference in means gives the gap in percentage points. This follows the literature we read for class in Data Analysis for Social Science [@llaudet2022]. Therefore, the estimate is:
+For this project, I am comparing the proportion of documents recorded as enacted by federal executive authorities and Congress. And, since the outcome is coded as 0 or 1, each group’s mean is its enactment rate and the difference in means gives the gap in percentage points. This follows the literature we read for class in Data Analysis for Social Science [@llaudet2022]. Therefore, the calculation is:
 
-On the technical side of things, I used the within-group variances to calculate the standard error with the traditional 95 percent confidence intervals and the two sided test of whether the difference is zero. This calculation treats each document row as an independent observation.
+On the technical side of things, I used the within-group variances to calculate the standard error with the traditional 95 percent confidence intervals and the two-sided test of whether the difference is zero. This calculation treats each document row as an independent observation.
 
-Because of this, there are some important limitations to this comparison. Congress and federal authorities are not randomly assigned documents, and they do not necessarily produce the same types of policy. The key assumption is that Congress and federal executive documents are comparable apart from who issued them. A causal claim would depend on this assumption, which is difficult to defend given their different levels of power, legal forms and policy purposes. For this reason, I treat these results as an association rather than claiming that the issuing authority alone causes the difference. As mentioned in 3. Data, I also ran the test on the defunct rows as not enacted to see whether the main results depend on coding or sample choices. I didn’t stop there as I also looked at removing the Executive Office of the President, validated rows, removing congressional NDAA  sections and controlling for whether a document primarily applies to a government.
+Because of this, there are some important limitations to this comparison. Congress and federal authorities are not randomly assigned documents, and they do not necessarily produce the same types of policy. The key assumption is that Congress and federal executive documents are comparable apart from who issued them. A causal claim would depend on this assumption, which is difficult to defend given their different levels of power, legal forms and policy purposes. For this reason, I treat these results as an association rather than claiming that the issuing authority alone causes the difference. As mentioned in 3. Data, I also ran the test on the defunct rows as not enacted to see whether the main results depend on coding or sample choices. I didn’t stop there as I also looked at removing the Executive Office of the President, validated rows, removing congressional NDAA sections and controlling for whether a document primarily applies to a government.
 
 ```{r}
 #| label: main-test
@@ -168,7 +168,7 @@ summary(fit)$coef
 
 # Results and interpretation
 
-Of the 53 documents issued by federal authorities, 48 are recorded as enacted, giving an enactment rate of 90.6 per cent. On the other hand, for Congress, 196 of the 364 rows are recorded as enacted, giving Congress a rate of 53.8 percent. Therefore, the difference between the two is 36.7 percentage points, with the 95 per cent confidence interval running from 27.3 to 46.2 points. The test statistic is 7.61, with a two-sided p-value of less than 0.001. I think the size of the gap is significant, and shows a substantial difference, but this alone does not tell us why the rates are so far apart.
+Of the 53 documents issued by federal authorities, 48 are recorded as enacted, giving an enactment rate of 90.6 per cent. On the other hand, for Congress, 196 of the 364 rows are recorded as enacted, giving Congress a rate of 53.8 percent. Therefore, the difference between the two is 36.7 percentage points, with the 95 per cent confidence interval running from 27.3 to 46.2 points. The test statistic is 7.61, with a two-sided p-value of less than 0.001. It is very clear that the gap is significant, and shows a substantial difference, but notably it alone does not tell us why the rates are so far apart.
 
 Figure 1 puts the groups up against each other (with state as a useful contextual tool) while Figure 2 shows whether the difference changes when the sample or coding decisions are adjusted.
 
@@ -250,7 +250,7 @@ fit_gov <- lm(enacted ~ agency + applies_gov, data = two_groups)
 summary(fit_gov)$coef
 ```
 
-Separately, when I control for whether a document primarily applies to the government, the federal executive coefficient remains positive at 49.2 percentage points. This suggests that whether a policy applies to the government does not explain the difference on its own. It is a useful check, but it does not settle the issue.
+Separately, when I control for whether a document primarily applies to the government, the federal executive coefficient remains positive at 49.2 percentage points. This suggests that whether a policy applies to the government does not explain the difference on its own. So, while it is a useful check, it does not settle the issue.
 
 ```{r}
 #| label: fig-gap
@@ -288,27 +288,29 @@ ggplot(gap_ci, aes(x = est, y = label, colour = type)) +
         plot.margin = margin(5, 12, 5, 5))
 ```
 
-The main difference holds when I count Defunct rows as not enacted (57.5 percentage points) and when I remove the Executive Office of the President (37.6 points). Removing the congressional NDAA sections widens the gap to 68.3 points. All 148 of those rows are recorded as enacted, so they raise Congress's rate and make the original gap smaller.
+The main difference, which if anything supports my hypothesis, is that when I count Defunct rows as not enacted (57.5 percentage points) and when I remove the Executive Office of the President (37.6 points). Removing the congressional NDAA sections widens the gap to 68.3 points. All 148 of those rows are recorded as enacted, so they raise Congress's rate and make the original gap smaller.
 
-The validated-only comparison is the exception. It covers 26 federal executive rows and 160 congressional rows, and the difference is -3.2 percentage points. Nearly all of these rows are recorded as enacted, so there's almost no variation to work with. That may reflect how AGORA selects records for validation rather than a real reversal. I wouldn't ignore it just because it cuts against H1, but the validated records are a selected subset, not representative of the full archive.
+I should note that the validated-only comparison is the exception. It covers 26 federal executive rows and 160 congressional rows, and the difference is -3.2 percentage points. Nearly all of these rows are recorded as enacted, so there's almost no variation to work with. That may reflect how AGORA selects records for validation rather than a real reversal. So, while I wouldn't ignore it just because it cuts against H1, the validated records are a selected subset, not representative of the AGORA set in whole.
 
 # Policy Recommendations
 
 Through this dataset, it is clear that federal authorities have a higher recorded enactment rate than Congress. The results are not necessarily surprising given how these institutions operate. However, this does raise an important question about what happens AFTER the policy is put in place. Executive action can be useful in the field of AI, where the technology is changing quickly, but the caveat is that this leaves it vulnerable to future administrations as seen in this data set with four federal executive rows marked as Defunct.
 
-Because of this, Congress should establish core standards for high-stakes AI use through legislation, while allowing agencies to develop the technical rules. Congress should not write every technical requirement into law, but should establish robust standards for future administrations. While these findings do not show that legislation is always more effective or executive policy is short-lived, they do show why getting policy enacted and keeping it in place are two different questions I’d want to research more.
+Because of this, Congress should establish core standards for high-stakes AI use through legislation, while allowing agencies to develop the technical rules. Congress should not write every technical requirement into law, but should establish robust standards for future administrations. Therefore, while these findings do not show that legislation is always more effective or executive policy is short-lived, a stance I’ve developed through this and my poster presentation, they do show why getting policy enacted and keeping it in place are two different questions I’d want to research more.
 
 # Limitations
 
-It is clear that this isn’t a perfect data set, and the findings are not entirely straightforward, particularly given how new and rapidly changing the policy area is. There are a few core limitations to point out. Issues such as legal form, policy area, scope and timing could also explain the gap, as well as the federal group being a lot smaller with 53 rows compared to 364 congressional rows.
+It is clear that this isn’t a perfect data set, and the findings are not entirely straightforward, particularly given how new and rapidly changing the policy area is, a point I made during my poster presentation. There are a few core limitations to point out. Issues such as legal form, policy area, scope and timing could also explain the gap, as well as the federal group being a lot smaller with 53 rows compared to 364 congressional rows.
 
-The unit of analysis is also slightly problematic; the 364 congressional rows represent 177 bills, so several observations - similar to my Data In Review assignment - can come from the same legislation. This data set could be improved by comparing policies at the bill level, rather than treating each recorded section as a new observation.
+The unit of analysis is also slightly problematic in the sense that the 364 congressional rows represent 177 bills, so several observations - similar to my Data In Review assignment - can come from the same legislation. This data set could be improved by comparing policies at the bill level, rather than treating each recorded section as a new observation.
 
 # Conclusion
 
-In conclusion, executive AI policy documents are recorded as enacted more often than congressional documents, with a 36.7 percent gap, with the difference remaining positive in four of the five sensitivity checks, although the validated-only comparison is an important exception.
+In conclusion, executive AI policy documents are recorded as enacted more often than congressional documents, with a 36.7 percent gap, with the difference remaining positive in four of the five sensitivity checks for verification, although the validated-only comparison is an important exception.
 
 This shows that getting AI policy enacted is only part of a bigger issue. The executive has an easier way to get policy in place, but this leaves it exposed to political change. Congress is slower, although legislation can provide a stronger and more lasting foundation. Both are needed - agencies should bring the technical expertise while Congress establishes standards that can survive changes in administrations.
+
+Given more time, I would explore this further by tracking three policies at both the agency and congressional levels over time to see how they develop, become redundant, or fail.
 
 # References {.unnumbered}
 
